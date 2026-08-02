@@ -24,9 +24,48 @@ export default defineConfig({
       { text: 'Home', link: '/' },
       { text: 'GTA V Map', link: '/gta-v-map/' },
       { text: 'ManualMapping.Net', link: '/manual-mapping/' },
+      { text: 'Streaming Platform', link: '/streaming-platform/' },
     ],
 
     sidebar: {
+      '/streaming-platform/': [
+        {
+          text: 'Getting Started',
+          items: [
+            { text: 'Overview', link: '/streaming-platform/' },
+            { text: 'Installation', link: '/streaming-platform/getting-started/installation' },
+            { text: 'Configuration', link: '/streaming-platform/getting-started/configuration' },
+            { text: 'Deployment', link: '/streaming-platform/getting-started/deployment' },
+          ]
+        },
+        {
+          text: 'Architecture',
+          items: [
+            { text: 'Overview', link: '/streaming-platform/architecture/overview' },
+            { text: 'Database', link: '/streaming-platform/architecture/database' },
+            { text: 'Security Model', link: '/streaming-platform/architecture/security' },
+          ]
+        },
+        {
+          text: 'Admin',
+          items: [
+            { text: 'Themes', link: '/streaming-platform/admin/themes' },
+            { text: 'Jobs & Automation', link: '/streaming-platform/admin/jobs-and-automation' },
+            { text: 'Email & Registration', link: '/streaming-platform/admin/email-and-registration' },
+          ]
+        },
+        {
+          text: 'Plugins',
+          items: [
+            { text: 'Overview', link: '/streaming-platform/plugins/overview' },
+            { text: 'Manifest Reference', link: '/streaming-platform/plugins/manifest-reference' },
+            { text: 'WIT Contract', link: '/streaming-platform/plugins/wit-contract' },
+            { text: 'Security Model', link: '/streaming-platform/plugins/security-model' },
+            { text: 'Building a Plugin', link: '/streaming-platform/plugins/building-a-plugin' },
+            { text: 'Email Provider Plugins', link: '/streaming-platform/plugins/email-providers' },
+          ]
+        },
+      ],
       '/gta-v-map/': [
         {
           text: 'Getting Started',
