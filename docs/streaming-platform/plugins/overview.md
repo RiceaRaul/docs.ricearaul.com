@@ -19,7 +19,9 @@ If you're building a plugin, read these pages in order:
    sandbox boundaries, in depth
 5. [Building a Plugin](/streaming-platform/plugins/building-a-plugin) — a
    worked tutorial
-6. [Email Provider Plugins](/streaming-platform/plugins/email-providers) —
+6. [Styling a Plugin](/streaming-platform/plugins/styling) — Tailwind CSS
+   inside a plugin's UI components
+7. [Email Provider Plugins](/streaming-platform/plugins/email-providers) —
    the newest capability, and the most instructive example of how a new
    escape hatch gets added safely (host-enforced allowlist, not
    guest-trusted)
@@ -41,6 +43,28 @@ If you're building a plugin, read these pages in order:
 mandatory, with no auto-approval path, for any manifest declaring one of
 these. See [Security Model](/streaming-platform/plugins/security-model)
 for exactly why each one crosses that line.
+
+## Provider extension points
+
+The platform has several "pick one of N backends" registries. Only one is
+currently plugin-extensible — the other two are compile-time Rust, not
+something a `.splugin` upload can add to yet:
+
+| Provider type | Extensible via plugin? | Adding a new one |
+|---|---|---|
+| Email (`EmailProvider`) | **Yes** | `[[email_providers]]` in a plugin manifest — see [Email Provider Plugins](/streaming-platform/plugins/email-providers) |
+| Video storage (`StorageBackend`) | No | Implement the trait in `crates/sp-domain/src/storage/` (see `filesystem.rs`/`s3.rs`), register in `storage::resolve_provider`'s match arm |
+| Embed hosts (mirror providers) | No | Add an entry to `sp_domain::embed_providers`'s built-in table (id, display name, URL template, `frame_origin` for CSP) |
+
+Storage isn't pluggable today for a concrete reason, not an oversight: the
+WIT contract (`crates/sp-plugin-host/wit/plugin.wit`) is string-in/
+string-out only — no binary/streaming primitive a guest could receive or
+return raw video bytes through. The forward-compatible path, if built, is
+URL indirection: a plugin exports a function returning a presigned
+upload/download URL, and the host streams bytes directly to/from that URL
+via `reqwest` — the guest never touches the bytes. `StorageBackend`
+(`crates/sp-domain/src/storage/mod.rs`) is already shaped so that addition
+wouldn't change any existing caller of `resolve()`.
 
 ## Two working examples ship in the repo
 
