@@ -38,6 +38,45 @@ supplied. A custom embed provider may not declare its `frame_origin` as
 this instance's own base URL — the one configuration that would make the
 iframe sandbox escapable.
 
+## Media playback
+
+- **Native video is signed-in only.** `/media/videos/{asset_id}/{*path}`
+  (the origin every HLS request goes through, regardless of storage
+  backend) 401s for anonymous requests outright — a native upload has no
+  third-party host standing between it and a visitor the way an embed
+  does, so this route is the only thing gating it.
+- **Short-lived signed tokens**, not DRM by themselves: minted fresh every
+  time `watch.rs` renders the page (`sp_domain::media_token`, HMAC-SHA256,
+  6-hour TTL), bound to the asset id. Every `.m3u8` response gets its
+  referenced lines rewritten to carry the same token forward, so fetching
+  the master playlist alone covers every variant playlist and segment it
+  points at. This bounds how long a copied-out URL keeps working; it does
+  not stop a signed-in viewer from saving the file while watching.
+- **AES-128 content encryption** is the actual DRM layer, applied on top of
+  the above. Each transcode job generates a fresh 16-byte key per asset and
+  seals it with the same AES-256-GCM cipher (`APP_SECRET_KEY`-derived) used
+  everywhere else in this codebase for secrets at rest — the raw key is
+  never written to disk outside the transcode job's own scratch directory,
+  and never uploaded to the storage backend. ffmpeg bakes it into every
+  rendition via `-hls_key_info_file`; the resulting `#EXT-X-KEY` playlist
+  line gets the same token-rewrite treatment as every segment URL.
+- **The key itself never touches the storage backend.** Playback fetches it
+  through the same token-gated proxy, `GET /media/videos/{id}/key`, which
+  decrypts it from `video_assets.encryption_key_ciphertext/_nonce` on the
+  fly and returns the raw bytes — S3/filesystem never see it, so a leaked
+  bucket or disk yields only ciphertext segments.
+- **Subtitles are gated the same way.** `GET /subtitles/{id}.vtt` requires
+  a signed-in session and checks the parent episode's own published
+  status, closing what was previously a fully public, unauthenticated
+  route.
+- **Scope**: this protects against casual link-sharing and bucket/disk
+  disclosure, not a determined signed-in viewer with screen-capture
+  tooling — the same honest boundary this doc draws for secrets at rest.
+  Multi-DRM (Widevine/FairPlay/PlayReady via a hosted license-server
+  vendor) was evaluated and explicitly ruled out of scope: it requires an
+  external paid vendor account and can't be self-hosted from this
+  codebase alone.
+
 ## Secrets at rest
 
 AES-256-GCM, key held outside the database (`APP_SECRET_KEY`, never
