@@ -63,6 +63,7 @@ export default defineConfig({
             { text: 'Security Model', link: '/streaming-platform/plugins/security-model' },
             { text: 'Building a Plugin', link: '/streaming-platform/plugins/building-a-plugin' },
             { text: 'Email Provider Plugins', link: '/streaming-platform/plugins/email-providers' },
+            { text: 'Storage Provider Plugins', link: '/streaming-platform/plugins/storage-providers' },
           ]
         },
       ],
