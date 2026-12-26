@@ -34,6 +34,7 @@ fn index_orders(schema: &mut Schema) {
 | `.name("..")` | own name instead of the default | all |
 | `.unique()` | refuses repeated values | all |
 | `.unique_nulls(true)` | unique, but accepts several nulls | see below |
+| `.constraint()` | unique constraint instead of an index | all except SQLite |
 | `.deferred()` | unique, checked at the end of the transaction | PostgreSQL, Oracle |
 | `.where_(raw(".."))` | indexes only matching rows | PostgreSQL, SQLite, SQL Server, Firebird |
 | `.include([..])` | stores more columns in the index | PostgreSQL, SQL Server |
@@ -77,6 +78,23 @@ MariaDB has no indexes on expressions.
 ### Nulls in Unique Indexes
 
 SQL Server accepts only one null in a unique index. The other databases accept many. Say which one you want when it matters: `.unique_nulls(true)` accepts several nulls, `.unique_nulls(false)` accepts one. SQLite and MySQL cannot do the second.
+
+### Unique Constraint or Unique Index
+
+`table.unique([..])` makes a unique **index**. Both refuse repeated values, and a plain `on conflict (email)` works with both. Add `.constraint()` when SQL has to name the constraint, as in `on conflict on constraint uq_users_email`, or when the schema must match one written by hand:
+
+```rust
+#[migration(20261227_111500, "create accounts")]
+fn create_accounts(schema: &mut Schema) {
+    schema.create_table("accounts", |table| {
+        table.id();
+        table.string("email", 320).not_null();
+        table.unique(["email"]).constraint();
+    });
+}
+```
+
+A constraint takes only plain columns. Drop it with `drop_constraint`.
 
 ### Unique at the End of the Transaction
 

@@ -36,6 +36,7 @@ This makes small migrations more important on these databases: with one table ch
 | `unique_nulls(false)` | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
 | `on_update` | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Deferred keys | ✅ | ❌ | ✅ | ❌ | ✅ | ❌ |
+| Named unique constraint | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ |
 | Deferred unique | ✅ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | `create_schema` | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
 | Sequences | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |

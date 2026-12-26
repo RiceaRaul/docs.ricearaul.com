@@ -35,6 +35,38 @@ fn touch_updated_at(schema: &mut Schema) {
 }
 ```
 
+## Repeat SQL with a Function
+
+When several tables need the same SQL, such as row level security on PostgreSQL, write it once as a normal function, together with its `down`:
+
+```rust
+/// Rows are visible only to the organization of the session.
+fn isolate_tenants(schema: &mut Schema, table: &str) {
+    schema
+        .execute(format!(
+            "alter table {table} enable row level security;
+             create policy tenant_isolation on {table}
+                 using (org_id = current_setting('app.org_id')::uuid)"
+        ))
+        .down(format!(
+            "drop policy tenant_isolation on {table};
+             alter table {table} disable row level security"
+        ));
+}
+
+#[migration(20261227_093000, "create projects", on = Postgres)]
+fn create_projects(schema: &mut Schema) {
+    schema.create_table("projects", |table| {
+        table.uuid("id").primary_key();
+        table.uuid("org_id").not_null();
+    });
+
+    isolate_tenants(schema, "projects");
+}
+```
+
+Editing such a function changes every migration that calls it, and the checksum reports them. When the SQL has to change, write a second function for new migrations.
+
 ## A Folder of SQL Files
 
 Already have `.sql` files, or prefer them? Embed the folder:

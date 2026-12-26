@@ -103,6 +103,18 @@ fn migrator(provider: PostgresProvider) -> Migrator {
 }
 ```
 
+For a PostgreSQL schema that started as SQL, `naming::postgres` gives the names PostgreSQL chooses itself, such as `items_org_id_fkey`:
+
+```rust
+use wataridori::{Migrator, PostgresProvider, naming};
+
+fn migrator(provider: PostgresProvider) -> Migrator {
+    Migrator::new(provider).naming(naming::postgres)
+}
+```
+
+PostgreSQL adds a number when a name is taken. The rule does not, so give one of the two a name with `.name("..")`.
+
 ::: warning
 Decide this before the first migration runs. A rollback looks for the names that the rule gives **now**.
 :::

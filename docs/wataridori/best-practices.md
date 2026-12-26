@@ -22,7 +22,7 @@ Other databases have already run the old text and will not run it again, so they
 Before a migration leaves your machine, editing is fine: `rollback`, edit, `migrate`.
 
 ::: info What counts as a change
-The checksum covers what a migration **does**: its tables, columns, rows and SQL, also when they come from a function it calls. Formatting, comments and variable names do not count.
+The checksum covers what a migration **does**: its tables, columns, rows and SQL, also when they come from a function it calls. Formatting, comments, variable names and names given by a [naming rule](/wataridori/guides/running-from-code#naming) do not count.
 
 An async migration cannot be judged without running it, so there the source of the `#[migration]` function counts, and changes in functions it calls are not noticed.
 
