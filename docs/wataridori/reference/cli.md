@@ -17,7 +17,7 @@ cargo run -p migrations -- migrate     # during development
 | [`validate`](#validate) | finds problems |
 | [`script`](#script) | prints the SQL without a connection |
 | [`baseline`](#baseline) | records migrations without running them |
-| [`repair`](#repair) | settles a migration that stopped halfway |
+| [`repair`](#repair) | settles a migration that stopped halfway or was edited |
 | [`add`](#add) | creates a migration file |
 
 ## Options for Every Command
@@ -111,9 +111,16 @@ Records every migration up to and including this version as applied. For a datab
 ```bash
 migrations repair 20261226120000 --applied
 migrations repair 20261226120000 --forget
+migrations repair 20261226120000 --accept-checksum
 ```
 
-`--applied` keeps it as done. `--forget` removes the record, so that it runs again. Neither changes your tables.
+| Option | For a migration that | Effect |
+|---|---|---|
+| `--applied` | stopped halfway | keeps it as done |
+| `--forget` | stopped halfway | removes the record, so that it runs again |
+| `--accept-checksum` | was edited after it was applied | records the new checksum |
+
+None of them changes your tables.
 
 ## add
 

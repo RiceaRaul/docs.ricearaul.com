@@ -12,9 +12,13 @@ These errors appear before anything is changed.
 - The migrations are in another crate that your program never mentions, so the linker leaves it out. Add `use my_migrations as _;`.
 - You passed a `--scope` that has no migrations. Check the spelling.
 
+### `symbol two_migrations_have_version_... is already defined`
+
+The build stops because two migrations have the same version, or the same `order`, often after a merge. Give the one that has not run yet a new version. If they are in different crates, the linker reports it as `duplicate symbol`.
+
 ### `version ... is used by both ...`
 
-Two migrations have the same version, often after a merge. Give the one that has not run yet a new version.
+The same mistake, found when the program starts. It gets past the build when one of the two has `on = ..` and the other has not.
 
 ### `set DATABASE_URL or pass --url`
 
@@ -75,7 +79,15 @@ The migration passed your `migration_timeout`. Raise it, or split the migration.
 
 ### `migration ... was changed after it was applied`
 
-Its source is different from what ran. Undo the edit and put the change into a new migration. Reformatting counts as an edit too.
+Its source is different from what ran. Undo the edit and put the change into a new migration.
+
+If the edit changes nothing in the database, such as new formatting or a renamed variable, accept it:
+
+```bash
+cargo run -- repair 20261226120000 --accept-checksum
+```
+
+Do this on every database where the migration is applied.
 
 ### `migration ... is applied but not part of this program`
 

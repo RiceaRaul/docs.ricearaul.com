@@ -56,7 +56,7 @@ The first argument is the version. It identifies the migration and decides its p
 Versions are compared as numbers. `20261226_1200` has 12 digits and is therefore **smaller** than any version with 14 digits, even one from an earlier day. `add` writes date and time with seconds (14 digits), so use that everywhere.
 :::
 
-Two migrations with the same version are an error, reported before anything runs.
+Two migrations with the same version, or the same `order`, fail `cargo build`. (`cargo check` does not notice them.) Another `scope` or `on` has versions of its own.
 
 ## Order
 

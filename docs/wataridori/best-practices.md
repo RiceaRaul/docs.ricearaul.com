@@ -22,7 +22,7 @@ Other databases have already run the old text and will not run it again, so they
 Before a migration leaves your machine, editing is fine: `rollback`, edit, `migrate`.
 
 ::: info
-The checksum covers the source of the function, so reformatting it also counts as a change.
+The checksum covers the source of the function, so reformatting it also counts as a change. When an edit changes nothing in the database, [`repair --accept-checksum`](/wataridori/reference/cli#repair) records it.
 :::
 
 ### Keep each migration small

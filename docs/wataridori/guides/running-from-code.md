@@ -35,7 +35,7 @@ That is convenient for small services. For larger ones, run the migration binary
 | `preview()` | `migrate --preview` |
 | `script(after)`, `rollback_script(version)` | `script`, `script --down` |
 | `baseline(version)` | `baseline` |
-| `repair(version, action)` | `repair` |
+| `repair(version, Repair::MarkApplied)` | `repair --applied`; also `Forget` and `AcceptChecksum` |
 
 ## Options
 

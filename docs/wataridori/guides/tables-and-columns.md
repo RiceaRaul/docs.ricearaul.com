@@ -60,7 +60,7 @@ The [type table](/wataridori/reference/databases#column-types) shows what each o
 | `.fill(value)` | value for rows that already exist, when adding a column |
 | `.computed(raw(..))` | computed from other columns and stored |
 | `.computed_on_read(raw(..))` | computed each time it is read |
-| `.collation(name)` | how text is compared and sorted |
+| `.collation(name)` | how text is compared and sorted, such as `"C"` on PostgreSQL |
 | `.comment(text)` | description |
 
 Defaults can be plain values, `now()` or `raw(..)`:

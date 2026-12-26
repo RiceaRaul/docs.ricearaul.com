@@ -34,6 +34,7 @@ fn index_orders(schema: &mut Schema) {
 | `.name("..")` | own name instead of the default | all |
 | `.unique()` | refuses repeated values | all |
 | `.unique_nulls(true)` | unique, but accepts several nulls | see below |
+| `.deferred()` | unique, checked at the end of the transaction | PostgreSQL, Oracle |
 | `.where_(raw(".."))` | indexes only matching rows | PostgreSQL, SQLite, SQL Server, Firebird |
 | `.include([..])` | stores more columns in the index | PostgreSQL, SQL Server |
 | `.using("gin")` | index method | PostgreSQL |
@@ -51,7 +52,7 @@ fn index_open_orders(schema: &mut Schema) {
 
 ### Expressions
 
-Use `raw` for an expression. Mix it with columns by turning both into the same type:
+Use `raw` for an expression:
 
 ```rust
 #[migration(20261227_110000, "unique email without case")]
@@ -60,11 +61,39 @@ fn unique_email(schema: &mut Schema) {
 }
 ```
 
+To mix columns, expressions and `desc`, use round brackets instead of square ones:
+
+```rust
+#[migration(20261227_111000, "index users by city")]
+fn index_by_city(schema: &mut Schema) {
+    schema
+        .create_index("users", ("city", raw("lower(name)"), desc("id")))
+        .name("ix_users_city_name");
+}
+```
+
 MariaDB has no indexes on expressions.
 
 ### Nulls in Unique Indexes
 
 SQL Server accepts only one null in a unique index. The other databases accept many. Say which one you want when it matters: `.unique_nulls(true)` accepts several nulls, `.unique_nulls(false)` accepts one. SQLite and MySQL cannot do the second.
+
+### Unique at the End of the Transaction
+
+Two rows cannot normally swap a unique value, because the first update already repeats it. `.deferred()` checks only at the end:
+
+```rust
+#[migration(20261227_112000, "unique positions", on = Postgres)]
+fn unique_positions(schema: &mut Schema) {
+    schema.create_table("steps", |table| {
+        table.id();
+        table.integer("position").not_null();
+        table.unique(["position"]).deferred();
+    });
+}
+```
+
+This makes a unique **constraint** instead of an index, so drop it with `drop_constraint`. It takes only plain columns. On PostgreSQL, foreign keys and `on conflict` cannot use it.
 
 ## Foreign Keys
 
