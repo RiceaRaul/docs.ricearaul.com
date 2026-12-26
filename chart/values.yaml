@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: zot.inf.lan/docs-ricearaul-com/docs.ricearaul.com
-  tag: sha-8f23760
+  tag: sha-c3baa35
   pullPolicy: Always
 
 namespace: docs-ricearaul-com
