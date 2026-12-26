@@ -25,9 +25,56 @@ export default defineConfig({
       { text: 'GTA V Map', link: '/gta-v-map/' },
       { text: 'ManualMapping.Net', link: '/manual-mapping/' },
       { text: 'Streaming Platform', link: '/streaming-platform/' },
+      { text: 'Wataridori', link: '/wataridori/' },
     ],
 
+    search: {
+      provider: 'local',
+    },
+
     sidebar: {
+      '/wataridori/': [
+        {
+          text: 'Getting Started',
+          items: [
+            { text: 'Overview', link: '/wataridori/' },
+            { text: 'Installation', link: '/wataridori/getting-started/installation' },
+            { text: 'First Migration', link: '/wataridori/getting-started/first-migration' },
+          ]
+        },
+        {
+          text: 'Guides',
+          items: [
+            { text: 'Writing Migrations', link: '/wataridori/guides/writing-migrations' },
+            { text: 'Tables & Columns', link: '/wataridori/guides/tables-and-columns' },
+            { text: 'Indexes & Keys', link: '/wataridori/guides/indexes-and-keys' },
+            { text: 'Working with Data', link: '/wataridori/guides/data' },
+            { text: 'Raw SQL & SQL Files', link: '/wataridori/guides/sql' },
+            { text: 'Async Migrations', link: '/wataridori/guides/async-migrations' },
+            { text: 'Rollback', link: '/wataridori/guides/rollback' },
+            { text: 'Tags, Profiles & Scopes', link: '/wataridori/guides/tags-profiles-maintenance' },
+            { text: 'Running from Code', link: '/wataridori/guides/running-from-code' },
+            { text: 'Testing', link: '/wataridori/guides/testing' },
+          ]
+        },
+        {
+          text: 'Everyday Help',
+          items: [
+            { text: 'Best Practices', link: '/wataridori/best-practices' },
+            { text: 'Cookbook', link: '/wataridori/cookbook' },
+            { text: 'Troubleshooting', link: '/wataridori/troubleshooting' },
+          ]
+        },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'Command Line', link: '/wataridori/reference/cli' },
+            { text: 'Attributes & Macros', link: '/wataridori/reference/attributes' },
+            { text: 'Databases', link: '/wataridori/reference/databases' },
+            { text: 'Custom Provider', link: '/wataridori/reference/custom-provider' },
+          ]
+        },
+      ],
       '/streaming-platform/': [
         {
           text: 'Getting Started',

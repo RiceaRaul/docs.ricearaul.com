@@ -20,6 +20,9 @@ features:
   - title: ManualMapping.Net
     details: Lightweight .NET object-to-object mapping library
     link: /manual-mapping/
+  - title: Wataridori
+    details: Fluent, async database migrations for Rust
+    link: /wataridori/
 ---
 
 ## Support

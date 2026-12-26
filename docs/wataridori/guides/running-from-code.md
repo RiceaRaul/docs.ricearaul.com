@@ -1,0 +1,154 @@
+# Running from Code
+
+The command line is optional. `Migrator` does the same from your program.
+
+```rust
+use wataridori::{Migrator, PostgresProvider};
+
+async fn migrate(url: &str) -> std::result::Result<(), Box<dyn std::error::Error>> {
+    let report = Migrator::new(PostgresProvider::new(url)?).up().await?;
+
+    for migration in &report.finished {
+        println!("{} took {:?}", migration.description, migration.duration);
+    }
+
+    Ok(())
+}
+```
+
+`Migrator::new` finds every migration compiled into the program.
+
+## Migrate at Startup
+
+Call it before your application accepts requests. Several instances may start together: one migrates, the others wait up to a minute for the lock and then find nothing to do.
+
+That is convenient for small services. For larger ones, run the migration binary as its own deploy step, so that the application does not need rights to change tables. See [Best Practices](/wataridori/best-practices#deploying).
+
+## Methods
+
+| Method | Same as |
+|---|---|
+| `up()`, `up_to(version)` | `migrate`, `migrate --to` |
+| `rollback(steps)`, `down_to(version)`, `down_all()` | `rollback` with `--steps`, `--to`, `--all` |
+| `status()` | `list` |
+| `validate()` | `validate` |
+| `preview()` | `migrate --preview` |
+| `script(after)`, `rollback_script(version)` | `script`, `script --down` |
+| `baseline(version)` | `baseline` |
+| `repair(version, action)` | `repair` |
+
+## Options
+
+Every option returns the migrator, so they can be chained:
+
+```rust
+use std::time::Duration;
+use wataridori::{Migrator, PostgresProvider};
+
+fn migrator(provider: PostgresProvider) -> Migrator {
+    Migrator::new(provider)
+        .tags(["eu"])
+        .lock_wait(Duration::from_secs(30))
+        .lock_timeout(Duration::from_secs(5))
+        .statement_timeout(Duration::from_secs(300))
+        .migration_timeout(Duration::from_secs(600))
+}
+```
+
+| Option | Effect | Default |
+|---|---|---|
+| `lock_wait(time)` | how long to wait for another run | one minute |
+| `lock_timeout(time)` | gives up on a statement that waits this long for a lock | none |
+| `statement_timeout(time)` | gives up on a statement that runs this long; PostgreSQL and Firebird | none |
+| `migration_timeout(time)` | gives up on a migration, API calls included | none |
+| `single_transaction()` | applies all pending migrations or none | off |
+| `history_table(name)` | name of the history table | `migration_history` |
+| `naming(rule)` | names indexes and foreign keys | `ix_users_email` |
+| `tags`, `scope`, `profile`, `allow_breaking` | as on the command line | |
+| `state(value)` | shares a value with async migrations | |
+
+Asking for a timeout or a single transaction that the database cannot do is an error, not a silent no.
+
+The command line takes the same options through `configure`:
+
+```rust
+use std::time::Duration;
+
+#[tokio::main]
+async fn main() -> std::process::ExitCode {
+    wataridori::cli()
+        .configure(|migrator| migrator.lock_timeout(Duration::from_secs(5)))
+        .run()
+        .await
+}
+```
+
+## Naming
+
+```rust
+use wataridori::{Migrator, NamedKind, PostgresProvider, Unnamed};
+
+fn name(thing: &Unnamed<'_>) -> String {
+    let prefix = match thing.kind {
+        NamedKind::ForeignKey => "fk",
+        NamedKind::Index => "idx",
+        NamedKind::UniqueIndex => "unique",
+    };
+
+    format!("{prefix}__{}__{}", thing.table, thing.columns.join("__"))
+}
+
+fn migrator(provider: PostgresProvider) -> Migrator {
+    Migrator::new(provider).naming(name)
+}
+```
+
+::: warning
+Decide this before the first migration runs. A rollback looks for the names that the rule gives **now**.
+:::
+
+## Many Databases
+
+One database per customer? Reuse the options for each one:
+
+```rust
+use wataridori::{Migrator, PostgresProvider};
+
+async fn migrate_all(urls: &[String]) -> std::result::Result<(), Box<dyn std::error::Error>> {
+    let Some((first, rest)) = urls.split_first() else {
+        return Ok(());
+    };
+    let migrator = Migrator::new(PostgresProvider::new(first)?).tags(["eu"]);
+
+    migrator.up().await?;
+
+    for url in rest {
+        migrator.for_provider(PostgresProvider::new(url)?).up().await?;
+    }
+
+    Ok(())
+}
+```
+
+## Passwords That Expire
+
+Cloud databases often use short-lived tokens. `ProviderFactory` builds a new connection setup for every session:
+
+```rust
+use wataridori::{DatabaseError, Migrator, PostgresDialect, PostgresProvider, ProviderFactory};
+
+async fn fresh_token() -> std::result::Result<String, DatabaseError> {
+    // Ask your cloud provider here.
+    Ok("token".into())
+}
+
+fn migrator() -> Migrator {
+    Migrator::new(ProviderFactory::new(PostgresDialect, || async {
+        let token = fresh_token().await?;
+
+        PostgresProvider::new(&format!("postgres://app:{token}@db.example.com/app"))
+    }))
+}
+```
+
+For certificates and other driver settings, use `PostgresProvider::from_options` or `MysqlProvider::from_options`.

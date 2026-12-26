@@ -1,0 +1,156 @@
+# Indexes & Keys
+
+## Indexes
+
+Create them with the table, or later:
+
+```rust
+#[migration(20261226_120000, "create orders")]
+fn create_orders(schema: &mut Schema) {
+    schema.create_table("orders", |table| {
+        table.id();
+        table.string("number", 20).not_null();
+        table.big_integer("customer_id").not_null();
+        table.string("status", 20).not_null();
+        table.timestamps();
+
+        table.unique(["number"]);
+        table.index(["customer_id", "status"]);
+    });
+}
+```
+
+```rust
+#[migration(20261227_090000, "index orders by date")]
+fn index_orders(schema: &mut Schema) {
+    schema.create_index("orders", [desc("created_at")]);
+}
+```
+
+### Index Options
+
+| Method | Effect | Databases |
+|---|---|---|
+| `.name("..")` | own name instead of the default | all |
+| `.unique()` | refuses repeated values | all |
+| `.unique_nulls(true)` | unique, but accepts several nulls | see below |
+| `.where_(raw(".."))` | indexes only matching rows | PostgreSQL, SQLite, SQL Server, Firebird |
+| `.include([..])` | stores more columns in the index | PostgreSQL, SQL Server |
+| `.using("gin")` | index method | PostgreSQL |
+
+```rust
+#[migration(20261227_100000, "index open orders", on = Postgres)]
+fn index_open_orders(schema: &mut Schema) {
+    schema
+        .create_index("orders", ["customer_id"])
+        .where_(raw("status = 'open'"))
+        .include(["number"])
+        .name("ix_orders_open");
+}
+```
+
+### Expressions
+
+Use `raw` for an expression. Mix it with columns by turning both into the same type:
+
+```rust
+#[migration(20261227_110000, "unique email without case")]
+fn unique_email(schema: &mut Schema) {
+    schema.create_index("users", [raw("lower(email)")]).unique().name("uq_users_email_lower");
+}
+```
+
+MariaDB has no indexes on expressions.
+
+### Nulls in Unique Indexes
+
+SQL Server accepts only one null in a unique index. The other databases accept many. Say which one you want when it matters: `.unique_nulls(true)` accepts several nulls, `.unique_nulls(false)` accepts one. SQLite and MySQL cannot do the second.
+
+## Foreign Keys
+
+For one column, write it on the column:
+
+```rust
+#[migration(20261226_130000, "create invoices")]
+fn create_invoices(schema: &mut Schema) {
+    schema.create_table("invoices", |table| {
+        table.id();
+        table.big_integer("order_id").not_null().references("orders", "id").on_delete(Cascade);
+        table.index(["order_id"]);
+    });
+}
+```
+
+For several columns, use `foreign_key`:
+
+```rust
+#[migration(20261226_140000, "create badges")]
+fn create_badges(schema: &mut Schema) {
+    schema.create_table("badges", |table| {
+        table.id();
+        table.big_integer("team_id").not_null();
+        table.big_integer("user_id").not_null();
+        table
+            .foreign_key(["team_id", "user_id"])
+            .references("members", ["team_id", "user_id"])
+            .on_delete(Cascade);
+    });
+}
+```
+
+| Rule | When the referenced row goes away |
+|---|---|
+| `NoAction` | the delete is refused (default) |
+| `Restrict` | the delete is refused |
+| `Cascade` | this row is deleted too |
+| `SetNull` | the column becomes null |
+
+::: tip Index your foreign keys
+Most databases do not index them for you, and deletes on the referenced table become slow without one.
+:::
+
+`foreign_key(..).deferred()` checks the key at the end of the transaction, for tables that refer to each other. PostgreSQL, SQLite and Oracle support it.
+
+## Checks
+
+```rust
+#[migration(20261227_120000, "check prices")]
+fn check_prices(schema: &mut Schema) {
+    schema.alter_table("products", |table| {
+        table.named_check("ck_products_price", raw("price >= 0"));
+    });
+}
+```
+
+In a new table there is also `table.check(raw(..))`, without a name. Prefer the name: you need it to drop the check later. For a fixed list of values, use `.one_of([..])` on the column.
+
+## Drop
+
+```rust
+#[migration(20261228_090000, "drop price check", down = add_price_check)]
+fn drop_price_check(schema: &mut Schema) {
+    schema.alter_table("products", |table| {
+        table.drop_constraint("ck_products_price");
+    });
+    schema.drop_index("orders", "ix_orders_created_at");
+}
+
+fn add_price_check(schema: &mut Schema) {
+    schema.create_index("orders", [desc("created_at")]);
+    schema.alter_table("products", |table| {
+        table.named_check("ck_products_price", raw("price >= 0"));
+    });
+}
+```
+
+`drop_constraint` removes foreign keys and checks.
+
+## Default Names
+
+| Thing | Name | Example |
+|---|---|---|
+| Index | `ix_<table>_<columns>` | `ix_orders_customer_id_status` |
+| Unique index | `uq_<table>_<columns>` | `uq_orders_number` |
+| Foreign key | `fk_<table>_<columns>` | `fk_invoices_order_id` |
+
+Names longer than 63 bytes are cut and end in a short hash. To use your own scheme, see [Naming](/wataridori/guides/running-from-code#naming).
