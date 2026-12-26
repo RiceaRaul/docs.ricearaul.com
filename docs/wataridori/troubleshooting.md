@@ -79,9 +79,9 @@ The migration passed your `migration_timeout`. Raise it, or split the migration.
 
 ### `migration ... was changed after it was applied`
 
-Its source is different from what ran. Undo the edit and put the change into a new migration.
+It now does something else than what ran. This also happens when it calls a function that was edited. Undo the edit and put the change into a new migration.
 
-If the edit changes nothing in the database, such as new formatting or a renamed variable, accept it:
+If the edit is harmless for this database, accept it:
 
 ```bash
 cargo run -- repair 20261226120000 --accept-checksum

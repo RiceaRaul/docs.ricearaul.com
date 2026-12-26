@@ -121,4 +121,4 @@ fn create_reports(schema: &mut Schema) {
 }
 ```
 
-The checksum covers the Rust function, not the content of a file loaded with `include_str!`. `embed_migrations!` covers the files too.
+The checksum also covers the content of the file, except in async migrations.

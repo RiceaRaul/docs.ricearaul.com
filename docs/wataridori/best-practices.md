@@ -21,8 +21,12 @@ Other databases have already run the old text and will not run it again, so they
 
 Before a migration leaves your machine, editing is fine: `rollback`, edit, `migrate`.
 
-::: info
-The checksum covers the source of the function, so reformatting it also counts as a change. When an edit changes nothing in the database, [`repair --accept-checksum`](/wataridori/reference/cli#repair) records it.
+::: info What counts as a change
+The checksum covers what a migration **does**: its tables, columns, rows and SQL, also when they come from a function it calls. Formatting, comments and variable names do not count.
+
+An async migration cannot be judged without running it, so there the source of the `#[migration]` function counts, and changes in functions it calls are not noticed.
+
+When an edit is harmless for databases that already ran it, [`repair --accept-checksum`](/wataridori/reference/cli#repair) records it.
 :::
 
 ### Keep each migration small
