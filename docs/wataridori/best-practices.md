@@ -7,6 +7,7 @@ Short rules first, reasons below.
 | Add a new migration to fix an old one | Editing a migration that has already run |
 | One purpose per migration | One migration that creates half the application |
 | Write `down`, or say `forward_only` | Finding out during an incident |
+| Read the SQL with `show` before you commit | Learning in review what a migration does |
 | Preview the SQL before production | Trusting that it worked on your machine |
 | Expand, migrate, contract | Renaming a column the running application still reads |
 | Set a lock timeout in production | Blocking every request behind one `alter table` |
@@ -121,7 +122,7 @@ A sequence that works for most projects:
 
 1. **Back up** the database, or check that the automatic backup is recent.
 2. `validate`: finds edited, missing and unfinished migrations.
-3. `migrate --preview`: read the SQL that will run.
+3. `migrate --preview`: read the SQL that will run. Then `migrate --strict`: it refuses to run when something in the history does not fit.
 4. `migrate`: check the exit code, and stop the deploy if it is not 0.
 5. Start the new version of the application.
 

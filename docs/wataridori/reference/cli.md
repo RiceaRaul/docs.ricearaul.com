@@ -15,6 +15,7 @@ cargo run -p migrations -- migrate     # during development
 | [`rollback`](#rollback) | undoes migrations, newest first |
 | [`list`](#list) | shows applied and pending migrations |
 | [`validate`](#validate) | finds problems |
+| [`show`](#show) | prints the SQL of one migration and of its rollback |
 | [`script`](#script) | prints the SQL without a connection |
 | [`baseline`](#baseline) | records migrations without running them |
 | [`repair`](#repair) | settles a migration that stopped halfway or was edited |
@@ -35,6 +36,7 @@ cargo run -p migrations -- migrate     # during development
 |---|---|
 | `--to <VERSION>` | stops after this version |
 | `--preview` | prints the SQL instead of running it |
+| `--strict` | stops before any change when [`validate`](#validate) would report a problem |
 | `--profile <NAME>` | also runs this profile; may be repeated |
 | `--allow-breaking` | allows migrations marked as breaking |
 
@@ -76,6 +78,27 @@ Changes nothing. Exits with 1 when it finds a migration that
 - stopped halfway
 - cannot be rolled back and is not marked `forward_only`
 - is a `.sql` file that is not part of the build
+
+## show
+
+```bash
+migrations show                   # the last migration
+migrations show 20261226120000    # this one
+```
+
+Prints what a migration will run, in both directions. Use it while you write one, before you commit:
+
+```sql
+-- 20261226120000 index orders by date
+
+-- up
+create index "ix_orders_created_at" on "orders" ("created_at" desc);
+
+-- down
+drop index "ix_orders_created_at";
+```
+
+It needs no database. The URL only says which SQL to write, so `--url postgres://localhost/app` is enough. When a rollback is not possible, it says why. Of an async migration it can only show a note, because that is code and not SQL.
 
 ## script
 

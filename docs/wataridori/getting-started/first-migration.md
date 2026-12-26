@@ -74,7 +74,8 @@ fn create_users(schema: &mut Schema) {
 export DATABASE_URL="sqlite://app.db?mode=rwc"
 
 cargo run -- list                  # what is pending
-cargo run -- migrate --preview     # the SQL, without running it
+cargo run -- show                  # the SQL of the last migration and of its rollback
+cargo run -- migrate --preview     # the SQL of everything that is pending
 ```
 
 ## 5. Run It

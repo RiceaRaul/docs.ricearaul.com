@@ -32,6 +32,7 @@ That is convenient for small services. For larger ones, run the migration binary
 | `rollback(steps)`, `down_to(version)`, `down_all()` | `rollback` with `--steps`, `--to`, `--all` |
 | `status()` | `list` |
 | `validate()` | `validate` |
+| `show(version)` | `show` |
 | `preview()` | `migrate --preview` |
 | `script(after)`, `rollback_script(version)` | `script`, `script --down` |
 | `baseline(version)` | `baseline` |
@@ -63,6 +64,7 @@ fn migrator(provider: PostgresProvider) -> Migrator {
 | `migration_timeout(time)` | gives up on a migration, API calls included | none |
 | `single_transaction()` | applies all pending migrations or none | off |
 | `history_table(name)` | name of the history table | `migration_history` |
+| `strict()` | stops before any change when `validate` would report a problem | off |
 | `naming(rule)` | names indexes and foreign keys | `ix_users_email` |
 | `tags`, `scope`, `profile`, `allow_breaking` | as on the command line | |
 | `state(value)` | shares a value with async migrations | |
@@ -115,8 +117,8 @@ fn migrator(provider: PostgresProvider) -> Migrator {
 
 PostgreSQL adds a number when a name is taken. The rule does not, so give one of the two a name with `.name("..")`.
 
-::: warning
-Decide this before the first migration runs. A rollback looks for the names that the rule gives **now**.
+::: tip Changing the rule later
+The history remembers the names each migration gave, so a rollback still finds them. Three things do not follow the rule: SQL and `drop_index` that spell out a name, databases that are changed by `script`, and `rollback_script`.
 :::
 
 ## Many Databases
