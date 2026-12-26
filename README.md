@@ -22,8 +22,8 @@ The site is containerized with Docker and deployed to Kubernetes via ArgoCD.
 ### Docker
 
 ```bash
-docker build -t ghcr.io/ricearaul/docs.ricearaul.com:latest .
-docker push ghcr.io/ricearaul/docs.ricearaul.com:latest
+docker build -t zot.inf.lan/docs-ricearaul-com/docs.ricearaul.com:<tag> .
+docker push zot.inf.lan/docs-ricearaul-com/docs.ricearaul.com:<tag>
 ```
 
 ### Helm (manual first deploy)
@@ -34,4 +34,4 @@ helm install docs-ricearaul ./chart --namespace docs-ricearaul-com --create-name
 
 ### CI/CD
 
-On merge to `master`, a GitHub Actions workflow builds and pushes the image to GHCR, then updates the image tag in `chart/values.yaml`. ArgoCD detects the change and syncs the deployment automatically.
+On push to `main`, Woodpecker (`.woodpecker/deploy.yaml`) builds the image, pushes it to the private registry `zot.inf.lan`, then updates the image tag in `chart/values.yaml`. ArgoCD detects the change and syncs the deployment automatically.

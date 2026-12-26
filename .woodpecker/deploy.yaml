@@ -1,0 +1,45 @@
+# Builds the site image, pushes it to the private registry and updates the tag in the
+# Helm chart, which Argo CD then deploys. The [skip ci] commit does not start a new build.
+when:
+  - event: [push, manual]
+    branch: main
+
+steps:
+  - name: build-and-push
+    image: docker:29-cli
+    environment:
+      REGISTRY: zot.inf.lan
+      IMAGE: zot.inf.lan/docs-ricearaul-com/docs.ricearaul.com
+      ZOT_USERNAME:
+        from_secret: zot_username
+      ZOT_PASSWORD:
+        from_secret: zot_password
+    commands:
+      - TAG="sha-$(echo "$CI_COMMIT_SHA" | cut -c1-7)"
+      - echo "$ZOT_PASSWORD" | docker login "$REGISTRY" --username "$ZOT_USERNAME" --password-stdin
+      - docker build --tag "$IMAGE:$TAG" .
+      - docker push "$IMAGE:$TAG"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  - name: update-chart
+    image: alpine:3.22
+    environment:
+      DEPLOY_KEY:
+        from_secret: deploy_key
+    commands:
+      - TAG="sha-$(echo "$CI_COMMIT_SHA" | cut -c1-7)"
+      - apk add --no-cache git openssh-client
+      - mkdir -p -m 700 ~/.ssh
+      - echo "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+      - chmod 600 ~/.ssh/id_ed25519
+      # GitHub's host key, from https://api.github.com/meta
+      - echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > ~/.ssh/known_hosts
+      - git clone --depth 1 --branch main git@github.com:RiceaRaul/docs.ricearaul.com.git /tmp/repo
+      - cd /tmp/repo
+      - 'sed -i "s/^  tag: .*/  tag: $TAG/" chart/values.yaml'
+      - git config user.name "woodpecker"
+      - git config user.email "woodpecker@inf.lan"
+      # Rebuilding the same commit leaves nothing to commit.
+      - 'git diff --quiet || git commit -am "chore: update image tag to $TAG [skip ci]"'
+      - git push origin main
