@@ -187,7 +187,15 @@ Both wire into their registries once, at boot — see
 Everything else (slots, pages, components, admin pages) is live
 immediately after install, no restart needed.
 
-## 8. Verify
+## 8. Styling
+
+If your plugin ships a UI component and wants Tailwind classes, see
+[Styling a Plugin](/streaming-platform/plugins/styling) — short version:
+compile with the standalone Tailwind CLI at your own build time and inline
+the CSS into the component's shadow root via `adoptedStyleSheets`, since
+(unlike themes) there's no automatic `<link>` wiring for plugin CSS.
+
+## 9. Verify
 
 Check `plugin_registry`:
 
