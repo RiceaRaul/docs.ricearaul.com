@@ -2,6 +2,23 @@
 
 While the version starts with `0.`, a new second number may break code that uses the library.
 
+## 0.5.4 (2026-12-28)
+
+### Fixed
+
+- A rollback refuses migrations that need each other, before it changes anything. That can happen when
+  dependencies were turned around after the migrations were applied, because the history keeps the
+  earlier ones. `repair <version> --accept-checksum` keeps only what is declared now.
+- Snapshots and `drift` ask the database which tables belong to this library, instead of comparing names.
+  Tables with the same name in another schema, or in other letters where the database tells them apart,
+  are no longer left out. `drift` could write into a database that had only such tables.
+- The preview of a rollback of many migrations is fast again. Version 0.5.3 made it slower with each
+  migration.
+
+### Added
+
+- For providers: `Dialect::snapshot_table`. A dialect with schemas should have it.
+
 ## 0.5.3 (2026-12-28)
 
 ### Fixed
