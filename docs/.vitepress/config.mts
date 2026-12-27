@@ -63,6 +63,7 @@ export default defineConfig({
             { text: 'Best Practices', link: '/wataridori/best-practices' },
             { text: 'Cookbook', link: '/wataridori/cookbook' },
             { text: 'Troubleshooting', link: '/wataridori/troubleshooting' },
+            { text: 'Changelog', link: '/wataridori/changelog' },
           ]
         },
         {

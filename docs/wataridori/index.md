@@ -56,6 +56,7 @@ There is no list of migrations to maintain, and no rollback to write here. The r
 | undo a migration | [Rollback](/wataridori/guides/rollback) |
 | deploy without surprises | [Best Practices](/wataridori/best-practices) |
 | understand an error | [Troubleshooting](/wataridori/troubleshooting) |
+| see what is new | [Changelog](/wataridori/changelog) |
 
 ## How a Run Works
 
