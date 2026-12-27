@@ -15,7 +15,7 @@ Before it changes anything, a rollback looks at all migrations it would undo. It
 
 - **was edited after it was applied.** It would undo something else than what was done. Restore the applied source. If both versions do the same, run [`repair --accept-checksum`](/wataridori/reference/cli#repair).
 - **has other tags than those you gave with `--tag`.** A rollback follows the history and skips nothing, because later migrations may depend on earlier ones. Leave out `--tag`, or give the tags of the migration.
-- **is still needed by an applied migration of another scope**, through `depends_on`. Roll that scope back first.
+- **is still needed by an applied migration**, through `depends_on`. Roll that one back first, or both together: the one that needs the other goes first.
 - **may be needed by another scope**: this program does not contain an applied migration, and the history does not say what it depends on. That happens for those applied before version 0.5.1 or with a script. Run `migrate` once with the program that has them.
 - cannot be undone, or is not part of this program.
 

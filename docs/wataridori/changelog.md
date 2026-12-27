@@ -2,6 +2,23 @@
 
 While the version starts with `0.`, a new second number may break code that uses the library.
 
+## 0.5.3 (2026-12-28)
+
+### Fixed
+
+- A rollback refuses a migration that an earlier one of the same scope needs, when that was declared after
+  both were applied. When both are rolled back, the one that needs the other goes first.
+- `drift` refuses a database that has a table with the name of the checkpoint table. It left the table out
+  and wrote into the database.
+- On SQLite, snapshots tell a foreign key over several columns from several keys, and show the collation
+  of an index. On Oracle and Firebird they show the columns that a foreign key refers to.
+- A SQLite file with `mode=memory` or `:memory:` in its name is no longer taken for a database in memory,
+  which ran without the lock.
+
+### Changed
+
+- Saved snapshots have format 4. Save earlier ones again; they are refused.
+
 ## 0.5.2 (2026-12-28)
 
 ### Fixed
