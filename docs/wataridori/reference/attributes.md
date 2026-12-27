@@ -107,7 +107,7 @@ fn link_invoices(schema: &mut Schema) {
 }
 ```
 
-A rollback of the needed migration is refused as long as this one is applied.
+A rollback of the needed migration is refused as long as this one is applied. The history remembers it, also for programs without this scope. To drop a dependency of an applied migration, remove it here and run `repair <version> --accept-checksum`.
 
 ### revision and checksum_files
 

@@ -5,7 +5,7 @@ Fluent, async database migrations for Rust. You describe a change once, in Rust,
 *Wataridori* (渡り鳥) is Japanese for a migratory bird: it leaves, and it finds the way back.
 
 ::: warning Not on crates.io yet
-Wataridori is at version 0.5.1 and its repository is private for now. The API can still change. See [Installation](/wataridori/getting-started/installation) for how to add it.
+Wataridori is at version 0.5.2 and its repository is private for now. The API can still change. See [Installation](/wataridori/getting-started/installation) for how to add it.
 :::
 
 ## Quick Example

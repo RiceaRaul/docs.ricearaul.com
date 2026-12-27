@@ -2,6 +2,25 @@
 
 While the version starts with `0.`, a new second number may break code that uses the library.
 
+## 0.5.2 (2026-12-28)
+
+### Fixed
+
+- A dependency that is declared after a migration was applied reaches the history with the next `migrate`,
+  so programs without that scope refuse the rollback too. One that is no longer declared stays in the
+  history until `repair --accept-checksum`.
+- Snapshots and `drift` left out every table whose name starts with `wataridori_lock`. `drift` could
+  therefore write into a database that was not empty. Now they leave out only the lock table itself, on
+  Oracle and Firebird.
+- A check, computed column or index expression with a line break no longer shows as drift on SQLite after
+  its snapshot was saved. Saved snapshots now have format 3. Earlier ones can still be used, unless they
+  contain a backslash. Save those of SQLite with such a line break again.
+- `drift`, `drift_from` and `save_snapshot` refuse a database in memory. They compared nothing before.
+
+### Added
+
+- For providers: `Dialect::lock_table` and `Connection::keeps_tables`.
+
 ## 0.5.1 (2026-12-27)
 
 ### Fixed
