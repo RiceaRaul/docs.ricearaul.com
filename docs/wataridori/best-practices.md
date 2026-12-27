@@ -141,7 +141,7 @@ If you may not run programs against production, generate a script:
 migrations script --after 20261226120000 > release.sql
 ```
 
-It also updates the history table, so a later `migrate` knows what was done. Async migrations [cannot be written as a script](/wataridori/reference/cli#script).
+It also updates the history table, so a later `migrate` knows what was done. Async migrations [cannot be written as a script](/wataridori/reference/cli#script), and neither can some [checks](/wataridori/reference/cli#checks-in-scripts).
 
 ## Continuous Integration
 

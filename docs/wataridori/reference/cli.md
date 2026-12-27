@@ -134,6 +134,7 @@ Prints all migrations as SQL, including the history table. It does not connect. 
 |---|---|
 | `--after <VERSION>` | starts behind this version |
 | `--down` | prints the rollback to `--after` instead |
+| `--review` | writes checks as comments, for reading only |
 
 ```bash
 migrations script > all.sql
@@ -142,6 +143,18 @@ migrations script --after 20261226120000 --down > undo.sql
 ```
 
 Profiles and maintenance are left out. Async migrations are not SQL, so the command fails when one is part of the script.
+
+### Checks in Scripts
+
+Some migrations look at the database first: `require`, `if_not_exists`, and undoing an insert, which must delete exactly the inserted rows. In a script for PostgreSQL and SQL Server, these checks are part of the SQL and stop it.
+
+On other databases, or with `transaction = false`, a script could not stop in time, so the command fails. Run `migrate` or `rollback` instead. To only read the SQL, add `--review`: it writes the checks as comments.
+
+::: danger Do not run a review script
+Nothing enforces its comments. It can delete rows that `rollback` would refuse to delete.
+:::
+
+Let `psql` stop at the first error, or it goes on with the next migration: `psql -v ON_ERROR_STOP=1 -f release.sql`.
 
 ::: info SQLite
 SQLite cannot change a column, so the script rebuilds the table. For that it has to know the table, which it learns from your earlier migrations. If one of those is async, use `migrate --preview` instead: it reads the tables from the database.

@@ -9,6 +9,14 @@ cargo run -- rollback --all        # everything
 
 Migrations are undone in the reverse of the order in which they were really applied.
 
+## When It Is Refused
+
+Before it changes anything, a rollback looks at all migrations it would undo. It refuses when one of them
+
+- **was edited after it was applied.** It would undo something else than what was done. Restore the applied source. If both versions do the same, run [`repair --accept-checksum`](/wataridori/reference/cli#repair).
+- **has other tags than those you gave with `--tag`.** A rollback follows the history and skips nothing, because later migrations may depend on earlier ones. Leave out `--tag`, or give the tags of the migration.
+- cannot be undone, or is not part of this program.
+
 ## What Is Undone Automatically
 
 | Change | Automatic? | Undone by |

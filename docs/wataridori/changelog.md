@@ -2,6 +2,25 @@
 
 While the version starts with `0.`, a new second number may break code that uses the library.
 
+## 0.3.1 (2026-12-27)
+
+Upgrade if you roll back migrations or export them as scripts: each fix prevents a loss of data.
+
+### Fixed
+
+- A rollback refuses migrations that were edited after they were applied. Before, it undid the new
+  definition, which could drop a table that another migration made. It checks all of them before it
+  changes anything. Restore the applied source, or use `repair --accept-checksum` if both do the same.
+- A script enforces the checks of a migration instead of only describing them in comments: the number
+  of rows that undoing an insert deletes, `require`, and `if_not_exists`. This works on PostgreSQL and
+  SQL Server. On other databases, and outside a transaction, such a script is refused.
+- `rollback --tag` refuses a migration with other tags. Before, it ignored the tags and undid it.
+
+### Added
+
+- `script --review` and `Migrator::for_review` write such a script with comments, for reading only.
+- For providers: `Dialect::script_guard` and `script_end`.
+
 ## 0.3.0 (2026-12-27)
 
 ### Added

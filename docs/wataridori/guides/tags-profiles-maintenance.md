@@ -27,6 +27,7 @@ cargo run -- migrate --tag eu --tag production
 
 - `tags` needs **all** of its tags to be active, `any_tag` needs **one**.
 - Migrations without tags always run.
+- `rollback` follows the history. With tags, it refuses a migration that has other ones.
 - Use the same tags for `list`, `validate` and `script`, or they describe a different set.
 
 ## Profiles
