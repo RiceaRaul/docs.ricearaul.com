@@ -18,6 +18,27 @@ Use `.row(..)` for one row and `.rows([..])` for several. A column name that is 
 
 Rolling this migration back deletes the same rows, found by all their values.
 
+## Insert Rows That May Exist
+
+```rust
+#[migration(20261226_125000, "add base roles", forward_only)]
+fn add_base_roles(schema: &mut Schema) {
+    schema
+        .insert("roles")
+        .rows([row! { name: "admin", level: 10 }, row! { name: "guest", level: 0 }])
+        .on_conflict(["name"])
+        .do_update(["level"]);
+}
+```
+
+`on_conflict` names the columns that identify a row. `.do_nothing()` keeps the existing row, `.do_update([..])` writes these columns into it. It works on every database. PostgreSQL and SQLite need a unique index on exactly these columns.
+
+Afterwards nobody knows which rows were there before, so there is no automatic rollback: write `down`, or use `forward_only`.
+
+::: info Other databases
+MySQL, SQL Server, Oracle and Firebird do it with an update and an insert. If another program inserts the same row in between, the unique index refuses the second one and the migration fails.
+:::
+
 ## Update
 
 ```rust
@@ -134,4 +155,4 @@ The other databases ignore `with_identity`.
 
 ## Large Amounts of Data
 
-A migration runs in one transaction, so updating millions of rows holds locks for a long time. Work in batches instead: see [Update a large table in batches](/wataridori/cookbook#update-a-large-table-in-batches).
+A migration runs in one transaction, so updating millions of rows holds locks for a long time. Work in batches instead: see [Large Tables](/wataridori/guides/async-migrations#large-tables).

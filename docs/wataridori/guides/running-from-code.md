@@ -32,6 +32,10 @@ That is convenient for small services. For larger ones, run the migration binary
 | `rollback(steps)`, `down_to(version)`, `down_all()` | `rollback` with `--steps`, `--to`, `--all` |
 | `status()` | `list` |
 | `validate()` | `validate` |
+| `plan()` | `plan` |
+| `lint(after)` | `lint` |
+| `snapshot()`, `drift(empty)` | `snapshot`, `drift` |
+| `test_round_trips()` | only for tests, see [Testing](/wataridori/guides/testing) |
 | `show(version)` | `show` |
 | `preview()` | `migrate --preview` |
 | `script(after)`, `rollback_script(version)` | `script`, `script --down` |
@@ -67,6 +71,7 @@ fn migrator(provider: PostgresProvider) -> Migrator {
 | `strict()` | stops before any change when `validate` would report a problem | off |
 | `naming(rule)` | names indexes and foreign keys | `ix_users_email` |
 | `tags`, `scope`, `profile`, `allow_breaking` | as on the command line | |
+| `on_event(function)` | calls it when a migration starts, finishes or fails | |
 | `state(value)` | shares a value with async migrations | |
 
 Asking for a timeout or a single transaction that the database cannot do is an error, not a silent no.
@@ -82,6 +87,22 @@ async fn main() -> std::process::ExitCode {
         .configure(|migrator| migrator.lock_timeout(Duration::from_secs(5)))
         .run()
         .await
+}
+```
+
+## Events
+
+For metrics or a progress bar:
+
+```rust
+use wataridori::{Event, Migrator, PostgresProvider};
+
+fn migrator(provider: PostgresProvider) -> Migrator {
+    Migrator::new(provider).on_event(|event| match event {
+        Event::Started { version, .. } => println!("{version} started"),
+        Event::Finished { migration, .. } => println!("took {:?}", migration.duration),
+        _ => {}
+    })
 }
 ```
 

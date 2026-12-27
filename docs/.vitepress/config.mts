@@ -52,6 +52,7 @@ export default defineConfig({
             { text: 'Raw SQL & SQL Files', link: '/wataridori/guides/sql' },
             { text: 'Async Migrations', link: '/wataridori/guides/async-migrations' },
             { text: 'Rollback', link: '/wataridori/guides/rollback' },
+            { text: 'Safe Changes', link: '/wataridori/guides/safe-changes' },
             { text: 'Tags, Profiles & Scopes', link: '/wataridori/guides/tags-profiles-maintenance' },
             { text: 'Running from Code', link: '/wataridori/guides/running-from-code' },
             { text: 'Testing', link: '/wataridori/guides/testing' },

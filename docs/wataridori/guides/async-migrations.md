@@ -133,6 +133,51 @@ async fn drop_slug(ctx: &mut Context) -> Result<()> {
 
 There are four checks: `table_exists`, `column_exists`, `index_exists` and `constraint_exists`.
 
+## Large Tables
+
+`Batches` goes through a table in parts, by a unique column. With `transaction = false` each part is committed on its own, so locks stay short:
+
+```rust
+use std::time::Duration;
+
+#[migration(20261226_155000, "fill display names", transaction = false, forward_only)]
+async fn fill_display_names(ctx: &mut Context) -> Result<()> {
+    let mut batches = Batches::new("users", "id")
+        .size(5_000)
+        .pause(Duration::from_millis(100))
+        .where_(col("display_name").is_null());
+
+    while let Some(batch) = batches.next(ctx).await? {
+        ctx.update("users").set("display_name", raw("name")).where_(&batch).await?;
+    }
+
+    Ok(())
+}
+```
+
+The condition leaves out rows that are done, so a run that was interrupted goes on where it stopped, after `repair <version> --forget`.
+
+To read a large table without loading all of it, ask the batch for its rows:
+
+```rust
+#[migration(20261226_156000, "check emails", forward_only)]
+async fn check_emails(ctx: &mut Context) -> Result<()> {
+    let mut batches = Batches::new("users", "id");
+
+    while let Some(batch) = batches.next(ctx).await? {
+        let users: Vec<(i64, String)> = batch.fetch(ctx, &["id", "email"]).await?;
+
+        for (id, email) in users {
+            if !email.contains('@') {
+                return Err(format!("user {id} has no valid email").into());
+            }
+        }
+    }
+
+    Ok(())
+}
+```
+
 ## Call an API
 
 Give the client to the command line with `state`, and ask for it by type:

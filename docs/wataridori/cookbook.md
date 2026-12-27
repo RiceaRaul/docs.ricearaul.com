@@ -182,15 +182,13 @@ fn index_details(schema: &mut Schema) {
 ### Create an index without blocking writes
 
 ```rust
-#[migration(20261226_140300, "index events", transaction = false, on = Postgres)]
+#[migration(20261226_140300, "index events", transaction = false)]
 fn index_events(schema: &mut Schema) {
-    schema
-        .execute("create index concurrently ix_events_user_id on events (user_id)")
-        .down("drop index concurrently ix_events_user_id");
+    schema.create_index("events", ["user_id"]).concurrently();
 }
 ```
 
-If it fails, PostgreSQL leaves an invalid index behind. Drop it, then run `repair <version> --forget` and `migrate` again.
+See [Without Blocking Writes](/wataridori/guides/indexes-and-keys#without-blocking-writes) for what to do when it fails.
 
 ## Data
 
@@ -224,12 +222,13 @@ async fn add_first_post(ctx: &mut Context) -> Result<()> {
 Each batch commits by itself, so locks stay short. It can stop and start again, because it only looks for rows that are not done.
 
 ```rust
-const BATCH: &str = "update users set email_lower = lower(email)
-    where id in (select id from users where email_lower is null and email is not null limit 5000)";
-
-#[migration(20261226_150200, "fill email_lower", transaction = false, forward_only, on = Postgres)]
+#[migration(20261226_150200, "fill email_lower", transaction = false, forward_only)]
 async fn fill_email_lower(ctx: &mut Context) -> Result<()> {
-    while ctx.execute(BATCH).await? > 0 {}
+    let mut batches = Batches::new("users", "id").size(5_000).where_(col("email_lower").is_null());
+
+    while let Some(batch) = batches.next(ctx).await? {
+        ctx.update("users").set("email_lower", raw("lower(email)")).where_(&batch).await?;
+    }
 
     Ok(())
 }

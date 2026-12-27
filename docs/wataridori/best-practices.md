@@ -110,7 +110,7 @@ async fn main() -> std::process::ExitCode {
 
 ### Create large indexes without blocking writes
 
-On PostgreSQL, a normal `create index` blocks writes until it is done. Use [`create index concurrently`](/wataridori/cookbook#create-an-index-without-blocking-writes) for large tables that are in use.
+On PostgreSQL, a normal `create index` blocks writes until it is done. Use [`.concurrently()`](/wataridori/guides/indexes-and-keys#without-blocking-writes) for large tables that are in use.
 
 ### Update large tables in batches
 
@@ -166,13 +166,14 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
+      - run: cargo run -p migrations -- lint
       - run: cargo run -p migrations -- migrate
       - run: cargo run -p migrations -- validate
       - run: cargo run -p migrations -- rollback --all
       - run: cargo run -p migrations -- migrate
 ```
 
-Leave out `rollback --all` if you have `forward_only` migrations. While the Wataridori repository is private, the job also needs access to it.
+An existing project starts with `lint --after <VERSION>`. Leave out `rollback --all` if you have `forward_only` migrations. While the Wataridori repository is private, the job also needs access to it.
 
 ## Security
 

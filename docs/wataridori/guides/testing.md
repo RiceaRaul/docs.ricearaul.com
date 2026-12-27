@@ -21,6 +21,22 @@ async fn migrations_run_both_ways() {
 }
 ```
 
+This only shows that the SQL runs. `test_round_trips` also proves that each rollback leads back to where it started. It applies every migration, undoes it, applies it again and compares the tables:
+
+```rust
+use wataridori::{Migrator, SqliteProvider};
+
+async fn check_rollbacks(empty: SqliteProvider) -> std::result::Result<(), wataridori::Error> {
+    let problems = Migrator::new(empty).test_round_trips().await?;
+
+    assert!(problems.is_empty(), "{problems:#?}");
+
+    Ok(())
+}
+```
+
+It needs an empty database and refuses any other. Migrations without a rollback are only applied.
+
 Put the test in the crate that holds the migrations, so that they are part of the test program. If you have `forward_only` migrations, leave out `down_all`.
 
 ::: warning SQLite in memory does not work here

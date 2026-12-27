@@ -42,6 +42,14 @@ The rollback cannot be derived. Write a `down` function or mark the migration `f
 
 It was marked with `breaking = ".."` on purpose. Read the reason, then run `migrate --allow-breaking`.
 
+### ``an index is built concurrently, which needs `transaction = false` ``
+
+An index with `.concurrently()` cannot be built inside a transaction on PostgreSQL. Add `transaction = false` to the migration.
+
+### `migration ... needs ... of scope ..., which is not applied`
+
+Run the other scope first: `migrate --scope <SCOPE>`.
+
 ### `there is no profile ...`
 
 No `#[profile("..")]` has this name. Check the spelling, and that its module is compiled in.
@@ -66,6 +74,14 @@ An `insert`, `update`, `delete` or `execute` in an async migration has no `.awai
 ### `no ... was given to the runner; add it with state(..)`
 
 `ctx.state::<T>()` found no value of this type. Pass it in `main`: `wataridori::cli().state(value)`. The type must be exactly the same.
+
+### `requirement not met: ...`
+
+`schema.require()` found something in the way, such as nulls or repeated values. Fix the rows, then run `migrate` again.
+
+### `the connection was lost during the commit`
+
+The database may have finished the migration, or not. `list` shows which one it was. Run `migrate` again if it is pending.
 
 ### Exit code 3
 

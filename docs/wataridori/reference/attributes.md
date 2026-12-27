@@ -90,6 +90,40 @@ fn drop_legacy(schema: &mut Schema) {
 }
 ```
 
+### allow
+
+Accepts risks that `lint` would report, by code: `allow = ["drop-table"]`. See [Safe Changes](/wataridori/guides/safe-changes).
+
+### depends_on
+
+Needs migrations of another scope, by scope and version. Otherwise the run stops before it changes anything.
+
+```rust
+#[migration(20261226_170000, "link invoices", scope = "shop", depends_on = [("billing", 1)])]
+fn link_invoices(schema: &mut Schema) {
+    schema.alter_table("orders", |table| {
+        table.big_integer("invoice_id").references("invoices", "id");
+    });
+}
+```
+
+A rollback does not look at it: undo the dependent scope first.
+
+### revision and checksum_files
+
+For async migrations. Their checksum covers the function, but not the code it calls. Tell when that changes:
+
+```rust
+#[migration(20261226_180000, "import countries", revision = 2, forward_only)]
+async fn import_countries(ctx: &mut Context) -> Result<()> {
+    ctx.insert("countries").row(row! { code: "RO", name: "Romania" }).await?;
+
+    Ok(())
+}
+```
+
+`checksum_files = ["src/countries.rs"]` does it by itself for whole files. Paths start at `Cargo.toml`.
+
 ### prepare
 
 An async function that runs before the transaction. The migration takes its result with `ctx.prepared()`. See [Slow calls](/wataridori/guides/async-migrations#slow-calls-prepare).

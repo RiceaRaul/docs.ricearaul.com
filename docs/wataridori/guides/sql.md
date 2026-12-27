@@ -153,4 +153,4 @@ fn create_reports(schema: &mut Schema) {
 }
 ```
 
-The checksum also covers the content of the file, except in async migrations.
+The checksum also covers the content of the file. In an async migration, name it in [`checksum_files`](/wataridori/reference/attributes#revision-and-checksum-files).

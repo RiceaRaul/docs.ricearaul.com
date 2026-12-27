@@ -38,6 +38,8 @@ fn index_orders(schema: &mut Schema) {
 | `.deferred()` | unique, checked at the end of the transaction | PostgreSQL, Oracle |
 | `.where_(raw(".."))` | indexes only matching rows | PostgreSQL, SQLite, SQL Server, Firebird |
 | `.include([..])` | stores more columns in the index | PostgreSQL, SQL Server |
+| `.concurrently()` | builds it without blocking writes | PostgreSQL, MySQL, SQL Server, Oracle |
+| `.if_not_exists()` | does nothing when it is there | all |
 | `.using("gin")` | index method | PostgreSQL |
 
 ```rust
@@ -50,6 +52,19 @@ fn index_open_orders(schema: &mut Schema) {
         .name("ix_orders_open");
 }
 ```
+
+### Without Blocking Writes
+
+A normal index blocks writes to the table while it is built. `.concurrently()` does not:
+
+```rust
+#[migration(20261227_105000, "index order status", transaction = false)]
+fn index_order_status(schema: &mut Schema) {
+    schema.create_index("orders", ["status"]).concurrently();
+}
+```
+
+PostgreSQL needs `transaction = false` for it, so keep such a migration to this one change. A build that fails there leaves an invalid index behind: drop it, then run `repair <version> --forget` and `migrate`. SQL Server and Oracle offer it only in some editions.
 
 ### Expressions
 
@@ -190,7 +205,7 @@ fn add_price_check(schema: &mut Schema) {
 }
 ```
 
-`drop_constraint` removes foreign keys and checks.
+`drop_constraint` removes foreign keys and checks. `drop_index_if_exists` does nothing when the index is missing.
 
 ## Default Names
 

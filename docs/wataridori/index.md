@@ -5,7 +5,7 @@ Fluent, async database migrations for Rust. You describe a change once, in Rust,
 *Wataridori* (渡り鳥) is Japanese for a migratory bird: it leaves, and it finds the way back.
 
 ::: warning Not on crates.io yet
-Wataridori is at version 0.2.0 and its repository is private for now. The API can still change. See [Installation](/wataridori/getting-started/installation) for how to add it.
+Wataridori is at version 0.3.0 and its repository is private for now. The API can still change. See [Installation](/wataridori/getting-started/installation) for how to add it.
 :::
 
 ## Quick Example
@@ -56,6 +56,7 @@ There is no list of migrations to maintain, and no rollback to write here. The r
 | undo a migration | [Rollback](/wataridori/guides/rollback) |
 | deploy without surprises | [Best Practices](/wataridori/best-practices) |
 | understand an error | [Troubleshooting](/wataridori/troubleshooting) |
+| find risky changes | [Safe Changes](/wataridori/guides/safe-changes) |
 | see what is new | [Changelog](/wataridori/changelog) |
 
 ## How a Run Works

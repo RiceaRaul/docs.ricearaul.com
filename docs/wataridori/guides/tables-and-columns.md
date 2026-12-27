@@ -112,6 +112,8 @@ A required column needs a value for the rows that already exist:
 | `.not_null().fill("RO")` | `RO` | must provide a value |
 | `.not_null().default("RO")` | `RO` | `RO`, unless they provide one |
 
+When some databases already have the column, add it with `.if_not_exists()`. `drop_column_if_exists` is the opposite. Such a migration needs its own `down`, because nobody knows what was there before.
+
 ## Change, Rename and Drop Columns
 
 These lose information, so the rollback has to be written, except for a rename:

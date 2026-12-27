@@ -15,6 +15,10 @@ cargo run -p migrations -- migrate     # during development
 | [`rollback`](#rollback) | undoes migrations, newest first |
 | [`list`](#list) | shows applied and pending migrations |
 | [`validate`](#validate) | finds problems |
+| [`plan`](#plan) | tells what `migrate` would do, with risks |
+| [`lint`](#lint) | finds changes that are risky for a database in use |
+| [`snapshot`](#snapshot-and-drift) | prints the tables of the database |
+| [`drift`](#snapshot-and-drift) | finds changes made without a migration |
 | [`show`](#show) | prints the SQL of one migration and of its rollback |
 | [`script`](#script) | prints the SQL without a connection |
 | [`baseline`](#baseline) | records migrations without running them |
@@ -28,6 +32,8 @@ cargo run -p migrations -- migrate     # during development
 | `--url <URL>` | database URL; the default is the variable `DATABASE_URL` |
 | `--tag <TAG>` | includes migrations with this tag; may be repeated |
 | `--scope <SCOPE>` | uses the migrations and history of this scope |
+| `--dialect <NAME>` | for `show`, `script` and `lint`, instead of a URL: `postgres`, `mysql`, `sqlite`, `sqlserver`, `oracle` |
+| `--json` | prints the result as JSON; not for `script`, `baseline`, `repair` and `add` |
 | `--help` | explains a command |
 
 ## migrate
@@ -79,6 +85,26 @@ Changes nothing. Exits with 1 when it finds a migration that
 - cannot be rolled back and is not marked `forward_only`
 - is a `.sql` file that is not part of the build
 
+## plan
+
+Lists the pending migrations with their risks, and whether each can be rolled back. Changes nothing.
+
+## lint
+
+| Option | Meaning |
+|---|---|
+| `--after <VERSION>` | reports only later migrations |
+
+Needs no database. Exits with 1 when it finds a risk. [Safe Changes](/wataridori/guides/safe-changes) lists the codes.
+
+## snapshot and drift {#snapshot-and-drift}
+
+`snapshot` prints tables, indexes and constraints, one per line. `drift` compares the database with what its migrations make of an empty one, and exits with 1 when they differ.
+
+| Option of `drift` | Meaning |
+|---|---|
+| `--empty-url <URL>` | an empty database to throw away; the default is the variable `EMPTY_DATABASE_URL` |
+
 ## show
 
 ```bash
@@ -98,11 +124,11 @@ create index "ix_orders_created_at" on "orders" ("created_at" desc);
 drop index "ix_orders_created_at";
 ```
 
-It needs no database. The URL only says which SQL to write, so `--url postgres://localhost/app` is enough. When a rollback is not possible, it says why. Of an async migration it can only show a note, because that is code and not SQL.
+It needs no database: `--dialect postgres` says which SQL to write. When a rollback is not possible, it says why. Of an async migration it can only show a note, because that is code and not SQL.
 
 ## script
 
-Prints all migrations as SQL, including the history table. It needs the URL to know which database to write for, but does not connect.
+Prints all migrations as SQL, including the history table. It does not connect. `--dialect` or the URL says which database to write for.
 
 | Option | Meaning |
 |---|---|

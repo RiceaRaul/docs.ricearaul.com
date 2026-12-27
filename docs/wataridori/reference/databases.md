@@ -32,6 +32,7 @@ This makes small migrations more important on these databases: with one table ch
 | Undo table changes | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ |
 | Partial index, `where_` | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ |
 | Index `include` | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| `concurrently` | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ |
 | Index method, `using` | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | `unique_nulls(false)` | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
 | `on_update` | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
@@ -42,6 +43,8 @@ This makes small migrations more important on these databases: with one table ch
 | Sequences | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
 | `lock_timeout` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
 | `statement_timeout` | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
+
+`on_conflict`, `require` and `if_not_exists` work on all of them.
 
 A migration that uses something its database lacks is refused **before** the run, so nothing is half done.
 

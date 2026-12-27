@@ -2,6 +2,41 @@
 
 While the version starts with `0.`, a new second number may break code that uses the library.
 
+## 0.3.0 (2026-12-27)
+
+### Added
+
+- `insert(..).on_conflict([..])` with `do_nothing()` or `do_update([..])`, on every database.
+- `schema.require()` stops a migration with a clear message when a table or column is missing, or when
+  there are nulls, repeated values or unwanted rows.
+- `.concurrently()` builds an index without blocking writes on PostgreSQL, MySQL, SQL Server and Oracle.
+  On PostgreSQL it also notices an invalid index that an earlier attempt left behind.
+- `if_not_exists` for added columns and indexes, and `drop_column_if_exists` and `drop_index_if_exists`.
+- `lint` finds changes that are risky for a database in use. A migration accepts a risk with
+  `allow = ["drop-table"]`, a SQL file with the line `-- wataridori: allow = destructive-sql`.
+- `plan` and `Migrator::plan` tell what the next run would do.
+- `snapshot` and `drift` print the tables of a database and find changes made without a migration.
+- `Migrator::test_round_trips` applies, undoes and applies each migration again, and compares the tables.
+- `--json` for `migrate`, `rollback`, `list`, `validate`, `lint`, `plan`, `show`, `snapshot` and `drift`.
+- `--dialect postgres` for `show`, `script` and `lint`, instead of a URL.
+- `Batches` go through a large table in parts in an async migration.
+- `depends_on = [("billing", 1)]` needs a migration of another scope.
+- `revision = 2` and `checksum_files = [..]` tell that code called by an async migration changed.
+- `Migrator::on_event` calls a function when a migration starts, finishes or fails.
+- `Condition::and`.
+- For providers: the crate `wataridori-conformance` checks a provider against a real database.
+
+### Changed
+
+- `if_not_exists` on a table with indexes works on every database.
+- A SQL file with an unknown `-- wataridori:` option at the top fails the build.
+- For providers: `Step::Check` and `Step::Guarded` are new, `Operation::DropColumn` and `DropIndex` have
+  a field `if_exists`, and `Column`, `Index`, `InsertRows` and `Migration` have new fields.
+
+### Fixed
+
+- When the connection breaks during a commit, the error no longer says that everything was rolled back.
+
 ## 0.2.0 (2026-12-26)
 
 ### Changed
