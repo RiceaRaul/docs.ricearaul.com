@@ -157,6 +157,39 @@ async fn fill_display_names(ctx: &mut Context) -> Result<()> {
 
 The condition leaves out rows that are done, so a run that was interrupted goes on where it stopped, after `repair <version> --forget`.
 
+### Continue After an Interruption
+
+Not every change leaves a trace that a condition can look for. `.checkpoint("name")` remembers in the database how far the batches got:
+
+```rust
+#[migration(20261226_155500, "raise prices", transaction = false, forward_only)]
+async fn raise_prices(ctx: &mut Context) -> Result<()> {
+    let mut batches = Batches::new("products", "id").size(5_000).checkpoint("prices");
+
+    while let Some(batch) = batches.next(ctx).await? {
+        ctx.update("products").set("price", raw("price * 1.1")).where_(&batch).await?;
+    }
+
+    Ok(())
+}
+```
+
+Each batch and its checkpoint are committed together, so no row is changed twice. After a failure:
+
+| Command | The next `migrate` |
+|---|---|
+| `repair <version> --forget` | continues behind the last finished batch |
+| `repair <version> --restart` | starts over |
+
+- It needs `transaction = false`, and a key that is an integer, text or binary.
+- The name must be unique in the migration. Give each `Batches` its own, and go through one after the other.
+- Rows that get a lower key in the meantime are missed.
+- Only changes through `ctx` belong to the batch. A call to an API happens again for the batch that failed.
+
+The checkpoints are in the table `migration_history_batches`, and are deleted when the migration is done.
+
+### Read in Parts
+
 To read a large table without loading all of it, ask the batch for its rows:
 
 ```rust

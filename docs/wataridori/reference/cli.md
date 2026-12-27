@@ -62,6 +62,22 @@ Undoes one migration, unless you say otherwise. Use only one of these:
 | `--to <VERSION>` | undoes everything after this version, which itself stays |
 | `--all` | undoes everything |
 
+It undoes all of them or refuses before it starts: see [When It Is Refused](/wataridori/guides/rollback#when-it-is-refused).
+
+Add `--preview` to see first what would happen, without changing anything:
+
+```sql
+-- 20261226120000 add roles
+-- applied 2026-12-26T12:00:03.120Z
+-- NOT MET, found 2: must delete exactly 1 row(s) from roles
+delete from "roles"
+where "name" = 'admin';
+
+-- 1 migration(s) to roll back
+```
+
+The SQL has the names from when the migration was applied. The rows are counted now, so steps before may still change them. It exits with 1 when the rollback would be refused or a check does not hold.
+
 ## list
 
 Shows the version, the description and the state of each migration:
@@ -89,6 +105,8 @@ Changes nothing. Exits with 1 when it finds a migration that
 
 Lists the pending migrations with their risks, and whether each can be rolled back. Changes nothing.
 
+It also tells what would keep `migrate` from starting, such as a missing dependency or a migration that stopped halfway, and then exits with 1. A breaking migration counts too, unless you add `--allow-breaking`.
+
 ## lint
 
 | Option | Meaning |
@@ -101,9 +119,11 @@ Needs no database. Exits with 1 when it finds a risk. [Safe Changes](/wataridori
 
 `snapshot` prints tables, indexes and constraints, one per line. `drift` compares the database with what its migrations make of an empty one, and exits with 1 when they differ.
 
-| Option of `drift` | Meaning |
+| Option | Meaning |
 |---|---|
-| `--empty-url <URL>` | an empty database to throw away; the default is the variable `EMPTY_DATABASE_URL` |
+| `snapshot --save <FILE>` | writes a file for `drift --snapshot` |
+| `drift --snapshot <FILE>` | compares with that file |
+| `drift --empty-url <URL>` | an empty database to throw away; the default is the variable `EMPTY_DATABASE_URL` |
 
 ## show
 
@@ -180,6 +200,7 @@ migrations repair 20261226120000 --accept-checksum
 |---|---|---|
 | `--applied` | stopped halfway | keeps it as done |
 | `--forget` | stopped halfway | removes the record, so that it runs again |
+| `--restart` | stopped halfway | the same, and [batches with a checkpoint](/wataridori/guides/async-migrations#continue-after-an-interruption) start over |
 | `--accept-checksum` | was edited after it was applied | records the new checksum |
 
 None of them changes your tables.

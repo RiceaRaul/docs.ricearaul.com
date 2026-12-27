@@ -80,7 +80,7 @@ requirement not met: accounts must have no repeated email, but found 4
 migrations plan
 ```
 
-Lists the pending migrations with their risks, and whether each can be rolled back. It reads the history and changes nothing. For the SQL, use `migrate --preview`.
+Lists the pending migrations with their risks, and whether each can be rolled back, and what would keep the run from starting. It reads the history and changes nothing. For the SQL, use `migrate --preview`.
 
 ## Find Changes Made by Hand: `drift`
 
@@ -94,13 +94,36 @@ Applies the migrations of your database to an empty one, then compares the two. 
 + CREATE INDEX by_hand ON public.players USING btree (goals)
 ```
 
-The empty database keeps the tables, so use one that you can throw away. Async migrations run there too, with their API calls.
+The empty database keeps the tables, so use one that you can throw away. All scopes in the history take part, whatever the tags. Async migrations run there too, with their API calls.
 
-`migrations snapshot` prints the same lines for one database.
+### Without a Second Database
 
-::: info What is compared
-Tables, columns, indexes and foreign keys on every database. Checks, views and triggers too, except that SQLite does not list its checks. Names that the database made up are left out. ODBC databases have no snapshot.
-:::
+Save what the tables should look like, and compare with the file later:
+
+```bash
+migrations snapshot --save schema.snapshot      # a test database, after `migrate`
+migrations drift --snapshot schema.snapshot     # production
+```
+
+This does not run any migration, which suits async ones that call an API. Keep the file in Git, and a review shows what a migration does to the tables. It names the applied migrations: a file from another state is refused, so save it again with each new migration. Use the same version of the database for both.
+
+`migrations snapshot` alone prints the lines.
+
+### What Is Compared
+
+Tables, columns, indexes, foreign keys, checks, views, triggers and sequences. Names that the database made up are left out. Not compared:
+
+| Database | Not compared |
+|---|---|
+| all | descriptions, privileges |
+| PostgreSQL | custom types |
+| MySQL, MariaDB | expressions of indexes, collations |
+| SQLite | deferred foreign keys, autoincrement |
+| SQL Server | collations |
+| Oracle | expressions of indexes, collations |
+| Firebird | collations, functions |
+
+ODBC databases have no snapshot.
 
 ## In CI
 

@@ -107,7 +107,7 @@ fn link_invoices(schema: &mut Schema) {
 }
 ```
 
-A rollback does not look at it: undo the dependent scope first.
+A rollback of the needed migration is refused as long as this one is applied.
 
 ### revision and checksum_files
 

@@ -2,6 +2,57 @@
 
 While the version starts with `0.`, a new second number may break code that uses the library.
 
+## 0.5.0 (2026-12-27)
+
+### Added
+
+- `Batches::checkpoint("name")` remembers in the database how far it got. Each batch is committed
+  together with its checkpoint, so a run that was interrupted continues behind the last finished batch
+  and changes no row twice. The checkpoints are in a table next to the history, `migration_history_batches`.
+- `repair --restart` and `Repair::Restart` run a migration again with its batches from the start.
+- `Event::Batch` tells about each finished batch.
+
+## 0.4.0 (2026-12-27)
+
+### Added
+
+- `rollback --preview` and `Migrator::plan_rollback` tell what a rollback would undo, without changing
+  anything: the applied versions, the SQL with the names from when they were applied, the rows that its
+  checks find now, and what would keep it from starting.
+- `snapshot --save schema.snapshot` keeps the tables in a text file, and `drift --snapshot` compares a
+  database with it. This needs no empty database and does not run async migrations again. The file names
+  the applied migrations and what is not compared, and one that belongs to another state is refused.
+- For providers: `Dialect::snapshot_gaps`.
+
+### Changed
+
+- A rollback refuses a migration that an applied one of another scope names in `depends_on`.
+
+## 0.3.2 (2026-12-27)
+
+### Fixed
+
+- `drift` repeats exactly the applied migrations, in the order of the history, whatever the tags. All
+  scopes of the history table take part, because they share the tables. It refuses a history with a
+  migration that stopped halfway, before it touches the empty database.
+- `drift`, `snapshot` and `test_round_trips` see checks, computed columns, collations and index
+  expressions on SQLite, and spaces inside quoted text on every database.
+- `migration_timeout` also covers `prepare`. Before, a call that hung kept the lock.
+- `plan` tells what would keep the run from starting, such as a missing dependency or a migration that
+  stopped halfway, and exits with 1. A breaking migration counts too, unless `--allow-breaking` is given.
+- `migrate --preview` refuses when the run would refuse, except for breaking migrations.
+
+### Added
+
+- `Migrator::blockers`, and `blockers` in the JSON of `plan`.
+- `Event::Committed` and `Event::RolledBack` for runs in a single transaction, whose migrations are only
+  permanent after the commit.
+- For providers: `Dialect::snapshot_lines`.
+
+### Changed
+
+- Comparing large snapshots takes linear time.
+
 ## 0.3.1 (2026-12-27)
 
 Upgrade if you roll back migrations or export them as scripts: each fix prevents a loss of data.

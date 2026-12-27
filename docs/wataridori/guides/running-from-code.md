@@ -29,6 +29,9 @@ That is convenient for small services. For larger ones, run the migration binary
 | Method | Same as |
 |---|---|
 | `up()`, `up_to(version)` | `migrate`, `migrate --to` |
+| `plan_rollback(target)` | `rollback --preview` |
+| `blockers()` | the last part of `plan` |
+| `save_snapshot()`, `drift_from(saved)` | `snapshot --save`, `drift --snapshot` |
 | `rollback(steps)`, `down_to(version)`, `down_all()` | `rollback` with `--steps`, `--to`, `--all` |
 | `status()` | `list` |
 | `validate()` | `validate` |
@@ -40,7 +43,7 @@ That is convenient for small services. For larger ones, run the migration binary
 | `preview()` | `migrate --preview` |
 | `script(after)`, `rollback_script(version)` | `script`, `script --down` |
 | `baseline(version)` | `baseline` |
-| `repair(version, Repair::MarkApplied)` | `repair --applied`; also `Forget` and `AcceptChecksum` |
+| `repair(version, Repair::MarkApplied)` | `repair --applied`; also `Forget`, `Restart` and `AcceptChecksum` |
 
 ## Options
 
@@ -65,7 +68,7 @@ fn migrator(provider: PostgresProvider) -> Migrator {
 | `lock_wait(time)` | how long to wait for another run | one minute |
 | `lock_timeout(time)` | gives up on a statement that waits this long for a lock | none |
 | `statement_timeout(time)` | gives up on a statement that runs this long; PostgreSQL and Firebird | none |
-| `migration_timeout(time)` | gives up on a migration, API calls included | none |
+| `migration_timeout(time)` | gives up on a migration, with `prepare` and API calls | none |
 | `single_transaction()` | applies all pending migrations or none | off |
 | `history_table(name)` | name of the history table | `migration_history` |
 | `strict()` | stops before any change when `validate` would report a problem | off |
@@ -105,6 +108,8 @@ fn migrator(provider: PostgresProvider) -> Migrator {
     })
 }
 ```
+
+`Event::Batch` tells about each finished batch of a large table. With `single_transaction`, finished migrations are permanent only after `Event::Committed`; `Event::RolledBack` means that all of them were undone.
 
 ## Naming
 
