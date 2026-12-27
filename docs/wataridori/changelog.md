@@ -12,7 +12,7 @@ While the version starts with `0.`, a new second number may break code that uses
   rollback and its preview refuse instead of guessing.
 - `Event::RolledBack` also comes when a migration of a `single_transaction` run fails, and only after the
   database confirmed it. After a lost connection there is no such event.
-- `drift` and `test` refuse a database that starts empty for every connection, such as `sqlite::memory:`.
+- `drift` and `test_round_trips` refuse a database that starts empty for every connection, such as `sqlite::memory:`.
   They compared with nothing before.
 - A snapshot tells a line break in a text from a backslash and a letter. Saved snapshots now have format
   2. Those of format 1 can still be used, unless they contain a backslash.
