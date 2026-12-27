@@ -109,7 +109,7 @@ fn migrator(provider: PostgresProvider) -> Migrator {
 }
 ```
 
-`Event::Batch` tells about each finished batch of a large table. With `single_transaction`, finished migrations are permanent only after `Event::Committed`; `Event::RolledBack` means that all of them were undone.
+`Event::Batch` tells about each finished batch of a large table. With `single_transaction`, finished migrations are permanent only after `Event::Committed`; `Event::RolledBack` means that all of them were undone. A failed run without it may have lost its connection, so look at `status()`.
 
 ## Naming
 

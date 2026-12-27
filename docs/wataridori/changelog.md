@@ -2,6 +2,26 @@
 
 While the version starts with `0.`, a new second number may break code that uses the library.
 
+## 0.5.1 (2026-12-27)
+
+### Fixed
+
+- A rollback finds out that another scope still needs a migration, even when the program does not contain
+  that scope. The history table gets a column `depends_on` for it, and the next `migrate` fills it for
+  earlier migrations. When the history does not say and the program does not contain the migration, the
+  rollback and its preview refuse instead of guessing.
+- `Event::RolledBack` also comes when a migration of a `single_transaction` run fails, and only after the
+  database confirmed it. After a lost connection there is no such event.
+- `drift` and `test` refuse a database that starts empty for every connection, such as `sqlite::memory:`.
+  They compared with nothing before.
+- A snapshot tells a line break in a text from a backslash and a letter. Saved snapshots now have format
+  2. Those of format 1 can still be used, unless they contain a backslash.
+
+### Upgrading
+
+- Programs with only some of the scopes: run `migrate` once with each program before you roll back.
+  Migrations applied with a script are not recorded either until then.
+
 ## 0.5.0 (2026-12-27)
 
 ### Added

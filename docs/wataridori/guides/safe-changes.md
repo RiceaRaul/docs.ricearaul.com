@@ -94,7 +94,7 @@ Applies the migrations of your database to an empty one, then compares the two. 
 + CREATE INDEX by_hand ON public.players USING btree (goals)
 ```
 
-The empty database keeps the tables, so use one that you can throw away. All scopes in the history take part, whatever the tags. Async migrations run there too, with their API calls.
+The empty database keeps the tables, so use one that you can throw away. It must keep them between connections: `sqlite::memory:` is refused, so take a temporary file. All scopes in the history take part, whatever the tags. Async migrations run there too, with their API calls.
 
 ### Without a Second Database
 
