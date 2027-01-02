@@ -2,6 +2,16 @@
 
 While the version starts with `0.`, a new second number may break code that uses the library.
 
+## 0.6.0 (2027-01-02)
+
+The first version on [crates.io](https://crates.io/crates/wataridori). The library works as in 0.5.5, so there is
+nothing to adapt.
+
+### Added
+
+- `cargo add wataridori` installs it. Firebird is added with `cargo add wataridori-firebird`.
+- The API is on [docs.rs](https://docs.rs/wataridori), with the feature that each item needs.
+
 ## 0.5.5 (2027-01-02)
 
 ### Fixed
