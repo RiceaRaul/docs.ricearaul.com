@@ -2,6 +2,20 @@
 
 While the version starts with `0.`, a new second number may break code that uses the library.
 
+## 0.5.5 (2027-01-02)
+
+### Fixed
+
+- A rollback, its preview, `drift` and `repair --accept-checksum` refuse two migrations with the same scope
+  and version, as `migrate` does. A rollback used one of them, which could drop the wrong table. Only
+  migrations that are passed with `Migrator::migrations` can get that far; the macro does not allow it.
+- `drift` works after a dependency was declared that turns the order around. It applies the migrations in
+  the order of the history, which is known to work.
+- Migrations that need each other are reported in separate groups, without those that only lie between two
+  groups.
+- Snapshots and `drift` no longer leave out a table whose name is that of the history table with spaces
+  around it.
+
 ## 0.5.4 (2026-12-28)
 
 ### Fixed
