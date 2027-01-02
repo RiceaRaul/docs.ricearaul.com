@@ -78,7 +78,7 @@ Need another type? `table.custom("address", "inet")` writes any name as it is.
 
 ## Other Databases
 
-**Firebird** is its own crate, `wataridori-firebird`:
+**Firebird** is its own crate, added with `cargo add wataridori-firebird`:
 
 ```rust
 use wataridori_firebird::FirebirdProvider;

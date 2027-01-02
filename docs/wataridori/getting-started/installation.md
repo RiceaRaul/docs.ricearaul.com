@@ -7,25 +7,12 @@
 
 ## Add the Crate
 
-Wataridori is not on crates.io yet. Add it from a local copy or from Git.
-
-::: code-group
-
-```toml [Local copy]
-[dependencies]
-wataridori = { path = "../wataridori/crates/wataridori", features = ["postgres", "cli"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```bash
+cargo add wataridori --features postgres,cli
+cargo add tokio --features macros,rt-multi-thread
 ```
 
-```toml [Git]
-[dependencies]
-wataridori = { git = "ssh://git@github.com/RiceaRaul/wataridori.git", features = ["postgres", "cli"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-```
-
-:::
-
-The Git version needs access to the repository, which is private for now.
+The crate is on [crates.io](https://crates.io/crates/wataridori), its API on [docs.rs](https://docs.rs/wataridori) and its code on [GitHub](https://github.com/RiceaRaul/wataridori).
 
 ## Choose Features
 

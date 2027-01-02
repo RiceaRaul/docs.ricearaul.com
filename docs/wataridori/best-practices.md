@@ -173,7 +173,7 @@ jobs:
       - run: cargo run -p migrations -- migrate
 ```
 
-An existing project starts with `lint --after <VERSION>`. Leave out `rollback --all` if you have `forward_only` migrations. While the Wataridori repository is private, the job also needs access to it.
+An existing project starts with `lint --after <VERSION>`. Leave out `rollback --all` if you have `forward_only` migrations.
 
 ## Security
 

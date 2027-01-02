@@ -1,6 +1,6 @@
 # Custom Provider
 
-A provider is a crate that adds a database. It needs only `wataridori-core`, and nothing in Wataridori has to know about it. The Firebird provider, in `crates/firebird`, is a complete example of about 700 lines.
+A provider is a crate that adds a database. It needs only `wataridori-core`, and nothing in Wataridori has to know about it. The Firebird provider, in [`crates/firebird`](https://github.com/RiceaRaul/wataridori/tree/main/crates/firebird), is a complete example of about 700 lines.
 
 ## The Three Traits
 

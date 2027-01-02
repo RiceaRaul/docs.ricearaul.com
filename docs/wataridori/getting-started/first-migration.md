@@ -7,16 +7,9 @@ This page goes from an empty folder to an applied migration, on SQLite, so there
 ```bash
 cargo new migrations
 cd migrations
+cargo add wataridori --features sqlite,cli
+cargo add tokio --features macros,rt-multi-thread
 ```
-
-```toml
-# Cargo.toml
-[dependencies]
-wataridori = { path = "../wataridori/crates/wataridori", features = ["sqlite", "cli"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-```
-
-Adjust the path to where your copy of Wataridori is.
 
 ## 2. Create a Migration File
 
